@@ -1,4 +1,4 @@
-import { sameOrigin } from './origin.js';
+import { allowedHost, hostOf, sameOrigin } from './origin.js';
 import { toolCatalog } from './tools.js';
 
 /** A body has to be small: this is settings, not an upload. */
@@ -48,7 +48,18 @@ export function createApiMiddleware(config, connectors) {
      * without this, a page in another tab can switch every agent on at its
      * loosest mode and point the workspace at the root of the disk.
      */
-    if (req.method !== 'GET' && req.method !== 'HEAD' && !sameOrigin(req)) {
+    /**
+     * Reading is not harmless either once a rebinding page can do it: the
+     * task list carries what the agents said. So the name the request was sent
+     * to is checked on every route, whatever the method.
+     */
+    if (!allowedHost(hostOf(req), config.allowedHosts)) {
+      console.warn(`api: refused ${req.method} ${path} — host ${hostOf(req) ?? 'none'} is not this machine`
+        + ' (add it to ALLOWED_HOSTS if it is)');
+      return sendJSON(res, 403, { error: 'that host is not this machine' });
+    }
+
+    if (req.method !== 'GET' && req.method !== 'HEAD' && !sameOrigin(req, config)) {
       return sendJSON(res, 403, { ok: false, error: 'that did not come from this page' });
     }
 
