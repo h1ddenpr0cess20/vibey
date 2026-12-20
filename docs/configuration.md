@@ -20,6 +20,7 @@ Both `npm run dev` and `npm start` read `.env`.
 | `XAI_MCP_SERVERS` | — | JSON array of remote MCP servers, or put it in `mcp.json` |
 | `PORT` | `5173` | |
 | `HOST` | `127.0.0.1` | Which interface the server binds, under both `npm run dev` and `npm start`. This machine only, unless you say otherwise — `npm start` takes serving TLS as saying otherwise, since a phone is the reason to, and `dev:lan` passes `--host`. `0.0.0.0` for the network, which the Docker image sets. |
+| `ALLOWED_HOSTS` | — | Comma-separated names this server may be reached by besides `localhost` and IP addresses |
 | `SSL_KEY`, `SSL_CERT` | — | Paths to a real certificate; `npm start` then serves HTTPS |
 
 The per-agent variables — command lines, models, permission modes, workspaces —

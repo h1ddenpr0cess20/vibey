@@ -26,7 +26,7 @@ function icyApi(env) {
         if (req.url.split('?')[0] !== REALTIME_PATH) return;
         /** Same reason as in createApp: a WebSocket is not same-origin by
          *  default, and this one dials on our key and spawns agents. */
-        if (!sameOrigin(req)) return refuseUpgrade(socket);
+        if (!sameOrigin(req, config)) return refuseUpgrade(socket);
         realtime.handleUpgrade(req, socket, head);
       });
 

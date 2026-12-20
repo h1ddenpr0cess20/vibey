@@ -11,9 +11,12 @@ import { startXaiStub } from '../helpers/xai-stub.js';
 const ELSEWHERE = 'https://evil.example';
 
 describe('sameOrigin', () => {
-  it('lets through what named no origin at all — that is not a browser', () => {
-    assert.equal(sameOrigin({ headers: { host: 'localhost:5173' } }), true);
-    assert.equal(sameOrigin({ headers: {} }), true);
+  it('lets through what named no origin at all only from this machine', () => {
+    const local = { remoteAddress: '127.0.0.1' };
+    assert.equal(sameOrigin({ headers: { host: 'localhost:5173' }, socket: local }), true);
+    /** Not a browser, but from another device on the wifi: a stranger with curl. */
+    assert.equal(sameOrigin({ headers: { host: '192.168.1.5:5173' }, socket: { remoteAddress: '192.168.1.9' } }), false);
+    assert.equal(sameOrigin({ headers: {}, socket: local }), false, 'no host, nothing to check it against');
   });
 
   it('lets through a page served by this same server', () => {
